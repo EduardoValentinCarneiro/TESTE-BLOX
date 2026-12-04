@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071426" />
+    <meta name="description" content="Pirate Legends 3D — uma aventura pirata original com frutas, combate, espadas e duas ilhas." />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23071426'/%3E%3Cpath d='M15 42h34l-6 9H21z' fill='%23f59e0b'/%3E%3Cpath d='M32 10v32M32 13l16 15H32z' fill='%23eaf7ff' stroke='%23eaf7ff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M7 52c8-5 16 5 25 0s17 5 25 0' fill='none' stroke='%232dd4ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>Pirate Legends 3D</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas" aria-label="Mundo 3D de Pirate Legends"></canvas>
+      <div id="world-vignette"></div>
+
+      <section id="boot-screen" class="screen active" aria-live="polite">
+        <div class="boot-rays"></div>
+        <div class="boot-card glass-panel">
+          <span class="mini-kicker">CARREGANDO AVENTURA</span>
+          <div class="boot-logo-mark" aria-hidden="true"><span>☠</span></div>
+          <h1>PIRATE <em>LEGENDS</em></h1>
+          <div class="loading-track"><i id="loading-fill"></i></div>
+          <p id="loading-label">Preparando os mares...</p>
+        </div>
+      </section>
+
+      <section id="start-screen" class="screen" aria-labelledby="game-title">
+        <div class="start-art"></div>
+        <div class="start-shade"></div>
+        <button id="sound-toggle" class="round-button top-action" aria-label="Ativar ou desativar som">♪</button>
+        <div class="start-content">
+          <div class="logo-wrap">
+            <div class="logo-skull" aria-hidden="true">☠</div>
+            <p class="logo-top">OS MARES ESTÃO CHAMANDO</p>
+            <h1 id="game-title"><span>PIRATE</span><strong>LEGENDS</strong></h1>
+            <div class="logo-ribbon">SEAS OF DESTINY</div>
+          </div>
+          <button id="play-button" class="primary-button shine"><span>▶</span> JOGAR AGORA</button>
+          <p class="start-hint">Um jogo 3D original inspirado em aventuras piratas de anime</p>
+        </div>
+        <div class="version-tag">BETA 1.0 · WEB EDITION</div>
+      </section>
+
+      <section id="team-screen" class="screen modal-screen" aria-labelledby="team-title">
+        <div class="team-modal glass-panel">
+          <span class="mini-kicker">ESCOLHA SEU DESTINO</span>
+          <h2 id="team-title">Qual lado você vai defender?</h2>
+          <p>Você começa no nível máximo e pode trocar de equipe voltando ao menu.</p>
+          <div class="team-grid">
+            <button class="team-card pirate" data-team="pirate">
+              <span class="team-icon">☠</span>
+              <span class="team-copy"><strong>PIRATAS</strong><small>Conquiste ilhas, tesouros e recompensa.</small></span>
+              <span class="team-select">ESCOLHER</span>
+            </button>
+            <button class="team-card marine" data-team="marine">
+              <span class="team-icon">⚓</span>
+              <span class="team-copy"><strong>MARINHA</strong><small>Proteja os mares e aumente sua honra.</small></span>
+              <span class="team-select">ESCOLHER</span>
+            </button>
+          </div>
+          <button id="back-to-start" class="text-button">← Voltar</button>
+        </div>
+      </section>
+
+      <main id="hud" class="hidden" aria-label="Interface do jogo">
+        <header class="hud-top">
+          <div class="profile-card glass-panel">
+            <div class="avatar-badge" id="team-badge">☠</div>
+            <div class="profile-copy">
+              <small id="team-name">PIRATA</small>
+              <strong>LEVEL <em>3000</em> <b>MAX</b></strong>
+              <span id="currency-line">$ 25,340,500 · ✦ 8,250</span>
+            </div>
+          </div>
+
+          <div class="location-card">
+            <small>LOCAL ATUAL</small>
+            <strong id="location-name">ILHA PIRATA</strong>
+            <span id="location-subtitle">Mar da Aurora · Sea 1</span>
+          </div>
+
+          <div class="top-buttons">
+            <button id="inventory-button" class="hud-button" aria-label="Abrir inventário de frutas"><span>🍈</span><b>FRUTAS</b><kbd>B</kbd></button>
+            <button id="help-button" class="hud-button" aria-label="Abrir ajuda e controles"><span>?</span><b>AJUDA</b><kbd>H</kbd></button>
+            <button id="menu-button" class="round-button" aria-label="Menu de pausa">☰</button>
+          </div>
+        </header>
+
+        <aside id="quest-panel" class="quest-panel glass-panel">
+          <div class="quest-heading"><span>MISSÃO</span><b id="quest-status">DISPONÍVEL</b></div>
+          <strong id="quest-title">O chamado da ilha</strong>
+          <p id="quest-description">Fale com o Capitão de Missões.</p>
+          <div class="quest-progress"><i id="quest-progress-fill"></i></div>
+          <small id="quest-progress-text">Aproxime-se do marcador amarelo</small>
+        </aside>
+
+        <aside class="minimap-shell glass-panel" aria-label="Minimapa">
+          <div class="minimap-compass"><b>N</b><span>MAR DA AURORA</span></div>
+          <canvas id="minimap" width="190" height="190"></canvas>
+          <div class="map-legend"><span><i class="you-dot"></i>Você</span><span><i class="enemy-dot"></i>Inimigo</span></div>
+        </aside>
+
+        <section id="interaction-prompt" class="interaction-prompt hidden">
+          <kbd>T</kbd><span><small>INTERAGIR</small><b id="interaction-label">Falar</b></span>
+        </section>
+
+        <div id="crosshair" class="crosshair"><i></i><i></i><i></i><i></i></div>
+        <div id="target-marker" class="target-marker hidden">⌄</div>
+        <div id="boss-bar" class="boss-bar hidden"><span id="boss-name">CAPITÃO</span><div><i id="boss-fill"></i></div><b id="boss-level">Lv. 2850</b></div>
+
+        <section class="bottom-left">
+          <div class="stat-line health"><span class="stat-icon">♥</span><div><small>VIDA</small><strong id="health-text">14.850 / 14.850</strong><i id="health-fill"></i></div></div>
+          <div class="stat-line energy"><span class="stat-icon">⚡</span><div><small>ENERGIA</small><strong id="energy-text">12.400 / 12.400</strong><i id="energy-fill"></i></div></div>
+          <div class="xp-line"><span>MAESTRIA <b id="mastery-level">600</b></span><div><i id="mastery-fill"></i></div><small id="mastery-text">MAX</small></div>
+        </section>
+
+        <section id="hotbar" class="hotbar" aria-label="Equipamentos">
+          <button class="hotbar-slot active" data-slot="combat"><kbd>1</kbd><span class="slot-icon fist">✊</span><small>MELEE</small><strong>Combat V2</strong></button>
+          <button class="hotbar-slot" data-slot="fruit"><kbd>2</kbd><span id="fruit-hotbar-icon" class="slot-icon fruit">🔥</span><small>FRUTA</small><strong id="fruit-hotbar-name">Chama</strong></button>
+          <button class="hotbar-slot" data-slot="gun"><kbd>3</kbd><span class="slot-icon gun">✦</span><small>ARMA</small><strong>Stormlock</strong></button>
+          <button class="hotbar-slot" data-slot="sword"><kbd>4</kbd><span class="slot-icon sword">⚔</span><small>ESPADA</small><strong>Triple Dark Blade</strong></button>
+        </section>
+
+        <aside id="skills-panel" class="skills-panel glass-panel" aria-label="Habilidades equipadas">
+          <div class="skills-title"><span id="equipped-category">ESTILO DE LUTA</span><strong id="equipped-name">COMBAT V2</strong></div>
+          <button class="skill-row" data-key="M1"><kbd>M1</kbd><span><strong>Soco Titânico</strong><small>ATAQUE BÁSICO</small></span><i class="cooldown-mask"></i></button>
+          <button class="skill-row" data-key="Z"><kbd>Z</kbd><span><strong>Impacto Sísmico</strong><small>MAESTRIA 1</small></span><i class="cooldown-mask"></i></button>
+          <button class="skill-row" data-key="X"><kbd>X</kbd><span><strong>Ascensão do Dragão</strong><small>MAESTRIA 80</small></span><i class="cooldown-mask"></i></button>
+        </aside>
+
+        <div class="ability-dock">
+          <button class="utility-ability" data-action="dash"><kbd>Q</kbd><span>Dash</span><i></i></button>
+          <button class="utility-ability" data-action="haki"><kbd>E</kbd><span>Observação</span><i></i></button>
+          <button class="utility-ability" data-action="teleport"><kbd>R</kbd><span>Teleporte</span><i></i></button>
+        </div>
+
+        <div id="mobile-controls" aria-label="Controles para tela de toque">
+          <div id="joystick"><i id="joystick-knob"></i></div>
+          <div id="look-zone"></div>
+          <button class="mobile-action attack" data-mobile="attack" aria-label="Ataque básico">ATQ</button>
+          <button class="mobile-action jump" data-mobile="jump" aria-label="Pular">↑</button>
+          <button class="mobile-action dash" data-mobile="dash" aria-label="Dash">Q</button>
+          <button class="mobile-action haki" data-mobile="haki" aria-label="Haki da Observação">E</button>
+          <button class="mobile-action teleport" data-mobile="teleport" aria-label="Teleporte curto">R</button>
+          <button id="mobile-interact" class="mobile-action interact hidden" data-mobile="interact" aria-label="Interagir">T</button>
+          <div id="mobile-skills"></div>
+        </div>
+      </main>
+
+      <section id="fruit-modal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="fruit-title">
+        <div class="inventory-window glass-panel">
+          <div class="window-heading"><div><small>INVENTÁRIO</small><h2 id="fruit-title">Frutas do Poder</h2></div><button class="close-modal" data-close="fruit-modal" aria-label="Fechar inventário de frutas">×</button></div>
+          <p class="window-intro">Escolha uma fruta para dominar. Cada uma possui cinco habilidades únicas.</p>
+          <div id="fruit-grid" class="fruit-grid"></div>
+          <div class="inventory-footer"><span>Fruta equipada: <b id="equipped-fruit-label">Chama</b></span><small>Pressione B para fechar</small></div>
+        </div>
+      </section>
+
+      <section id="help-modal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="help-window glass-panel">
+          <div class="window-heading"><div><small>GUIA RÁPIDO</small><h2 id="help-title">Controles</h2></div><button class="close-modal" data-close="help-modal" aria-label="Fechar ajuda e controles">×</button></div>
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd><span><b>Movimento</b><small>Ande pela ilha</small></span></div>
+            <div><kbd>ESPAÇO</kbd><span><b>Pular</b><small>Salte obstáculos</small></span></div>
+            <div><kbd>MOUSE</kbd><span><b>Câmera / Ataque</b><small>Arraste para olhar · clique para atacar</small></span></div>
+            <div><kbd>Q</kbd><span><b>Dash</b><small>Avanço rápido</small></span></div>
+            <div><kbd>E</kbd><span><b>Haki</b><small>Revela ameaças</small></span></div>
+            <div><kbd>R</kbd><span><b>Teleporte</b><small>Até o ponto indicado</small></span></div>
+            <div><kbd>Z X C V F</kbd><span><b>Habilidades</b><small>Golpes do item equipado</small></span></div>
+            <div><kbd>1 2 3 4</kbd><span><b>Equipar</b><small>Troque arma ou poder</small></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="pause-window glass-panel">
+          <small>JOGO PAUSADO</small><h2 id="pause-title">Pirate Legends</h2>
+          <button id="resume-button" class="primary-button">CONTINUAR</button>
+          <button id="restart-button" class="secondary-button">RENASCER NA ILHA</button>
+          <button id="leave-button" class="text-button">Voltar ao menu</button>
+        </div>
+      </section>
+
+      <div id="toast-stack" aria-live="polite"></div>
+      <div id="damage-layer" aria-hidden="true"></div>
+      <div id="cinematic-bars"><i></i><i></i></div>
+      <div id="haki-overlay" class="hidden"></div>
+      <div id="flash-overlay"></div>
+    </div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
